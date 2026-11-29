@@ -10,6 +10,7 @@
     let artworkRequest = 0;
     let playbackState = 'none';
     let audio = null;
+    let pluginPlayback = null;
     let scheduled = false;
     let lastMessage = '';
 
@@ -21,14 +22,14 @@
             const hasTrack = audio && (audio.currentSrc || audio.getAttribute('src')) && !audio.error;
             const playing = hasTrack && !audio.paused && !audio.ended;
             const message = JSON.stringify({
-                state: !hasTrack ? 'none' : playing ? 'playing' : 'paused',
+                state: pluginPlayback?.state ?? (!hasTrack ? 'none' : playing ? 'playing' : 'paused'),
                 title: metadata?.title?.slice(0, 512),
                 artist: metadata?.artist?.slice(0, 512),
                 album: metadata?.album?.slice(0, 512),
                 artwork,
-                duration: hasTrack && Number.isFinite(audio.duration) ? audio.duration : 0,
-                position: hasTrack ? audio.currentTime : 0,
-                rate: hasTrack ? audio.playbackRate : 1,
+                duration: pluginPlayback?.duration ?? (hasTrack && Number.isFinite(audio.duration) ? audio.duration : 0),
+                position: pluginPlayback?.position ?? (hasTrack ? audio.currentTime : 0),
+                rate: !pluginPlayback && hasTrack ? audio.playbackRate : 1,
                 previous: handlers.has('previoustrack'),
                 next: handlers.has('nexttrack'),
             });
@@ -88,6 +89,17 @@
         publish();
     }, true);
     document.addEventListener('visibilitychange', publish);
+    window.addEventListener('omniplayr:plugin-playback', event => {
+        const detail = event.detail;
+        if (!detail || !['playing', 'paused', 'none'].includes(detail.state)) return;
+        if (detail.state === 'none') {
+            pluginPlayback = null;
+        } else {
+            audio = null;
+            pluginPlayback = detail;
+        }
+        publish();
+    });
 
     const nativeSession = navigator.mediaSession;
     const session = {
@@ -133,7 +145,10 @@
     bridge.onmessage = event => {
         const { action, seekTime } = JSON.parse(event.data);
         const handler = handlers.get(action);
-        if (handler) {
+        if (action === 'pause' && document.hidden && typeof pluginPlayback?.pause === 'function') {
+            // The in-app fade uses animation frames, which stop while the WebView is hidden.
+            pluginPlayback.pause();
+        } else if (handler) {
             handler(action === 'seekto' ? { action, seekTime } : { action });
         } else if (action === 'play') {
             audio?.play().catch(() => {});

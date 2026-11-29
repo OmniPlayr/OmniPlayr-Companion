@@ -99,6 +99,8 @@ Check **Actions → Android release** for build progress. The signed APK appears
 
 ## Server frontend and plugins
 
+For Spotify lock-screen and system media controls on Android, use Companion 1.0.4 or newer with both halves of the `spotify@built-in` plugin at 2.5.2 or newer.
+
 The onboarding UI lives in `src/pages/onboarding/`. Shared backend routing and the Android connection screen assets live in `src/native/webview/`.
 
 For local frontend plugin development, add an `index.ts` or `index.tsx` under `frontend/src/local-plugins/<plugin-id>/` in OmniPlayr Server. Export an `init()` function and use helpers such as `registerTab` or `registerPlayerAction` from `@omniplayr/plugins`. Installed plugins are bundled from `frontend/src/plugins/` in the server project.
