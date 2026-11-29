@@ -1,0 +1,35 @@
+.omni-startup {
+    --startup-bg: #161616;
+    --startup-text: #f4f0f7;
+    --startup-muted: #b4aebb;
+    --startup-accent: #b59ce8;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
+    background: var(--startup-bg);
+    color: var(--startup-text);
+    color-scheme: dark;
+}
+.omni-startup-main { flex: 1 0 auto; width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 30px 0; box-sizing: border-box; }
+.omni-startup-art { width: min(100%, 320px); height: auto; display: block; margin-bottom: 8px; }
+.omni-startup-logo { width: 96px; height: 96px; }
+.omni-startup-main h1 { font-size: clamp(25px, 6.5vw, 32px); line-height: 1.15; letter-spacing: -.9px; color: var(--startup-text); }
+.omni-startup-main p { max-width: 350px; font-size: 15px; line-height: 1.65; color: var(--startup-muted); }
+.omni-startup-actions { width: 100%; max-width: 460px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+.omni-startup .omni-startup-primary { width: 100%; min-height: 54px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 40px; border: 0; background: var(--startup-accent); color: #17121f; font-weight: 650; }
+.omni-startup .omni-startup-primary:active:not(:disabled) { background: #9d83d3; color: #17121f; }
+.omni-startup-details { font-size: 13px; color: var(--startup-muted); width: 100%; }
+.omni-startup-details summary { display: flex; justify-content: center; align-items: center; gap: 5px; cursor: pointer; list-style: none; padding: 8px; }
+.omni-startup-details summary::-webkit-details-marker { display: none; }
+.omni-startup-details[open] summary svg { transform: rotate(180deg); }
+.omni-startup-details div { overflow-wrap: anywhere; padding: 13px; border: 1px solid #40374c; border-radius: 10px; line-height: 1.5; user-select: text; -webkit-user-select: text; }
+.omni-startup-actions form { display: flex; flex-direction: column; gap: 10px; }
+.omni-startup-actions label { font-size: 14px; }
+.omni-startup-password { position: relative; }
+.omni-startup .omni-startup-password input { width: 100%; background: #211d29; color: var(--startup-text); border: 1px solid #40374c; padding-right: 48px; }
+.omni-startup .omni-startup-eye { position: absolute; right: 0; top: 0; height: 100%; width: 48px; min-height: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--startup-muted); padding: 0; }

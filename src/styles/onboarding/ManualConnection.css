@@ -1,0 +1,79 @@
+.onboarding-manual {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.onboarding-manual-top,
+.onboarding-manual-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.onboarding-manual-top {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.onboarding-manual-bottom {
+    flex-shrink: 0;
+}
+
+.onboarding-manual-title {
+    text-align: center;
+    font-size: 28px;
+    margin-top: 20px;
+}
+
+.onboarding-manual-description {
+    text-align: center;
+    color: var(--clr-text-a30);
+    font-size: 15px;
+    line-height: 1.5;
+    margin-top: 12px;
+    max-width: 400px;
+}
+
+.onboarding-manual-fields {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-top: 30px;
+}
+
+.onboarding-manual-field {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.onboarding-manual-field input {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.onboarding-manual-error {
+    color: #e57373;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.onboarding-manual-connect {
+    width: 100%;
+    font-size: 16px;
+    border-radius: 40px;
+    margin-top: 15px;
+    margin-bottom: 30px;
+}

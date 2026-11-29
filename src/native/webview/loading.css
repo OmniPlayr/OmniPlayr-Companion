@@ -1,0 +1,28 @@
+.omni-loading {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    background: #161616;
+}
+
+.omni-loading-logo {
+    display: block;
+    width: 96px;
+    height: 96px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .omni-loading-logo {
+        animation: omni-logo-pulse 1.6s ease-in-out infinite;
+    }
+}
+
+@keyframes omni-logo-pulse {
+    50% {
+        transform: scale(1.08);
+        opacity: .8;
+    }
+}

@@ -1,0 +1,103 @@
+.onboarding {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: calc(20px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-right))
+        calc(20px + env(safe-area-inset-bottom)) calc(20px + env(safe-area-inset-left));
+}
+
+.onboarding-steps {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    flex-shrink: 0;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.onboarding-step {
+    width: 100%;
+    height: 5px;
+    background-color: var(--clr-popup-a50);
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.onboarding-step-filling {
+    width: 0;
+    height: 100%;
+    background-color: var(--clr-primary-a0);
+    border-radius: inherit;
+    transition: width 0.35s ease-in-out;
+}
+
+.onboarding-step.active .onboarding-step-filling {
+    width: 100%;
+}
+
+.onboarding-pages {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.onboarding-page {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+        transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+        opacity 0.35s ease-in-out;
+}
+
+.onboarding-page.active {
+    transform: translateX(0);
+    opacity: 1;
+}
+
+.onboarding-page.previous {
+    transform: translateX(-100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.onboarding-page.next {
+    transform: translateX(100%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.onboarding-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.onboarding-back {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    color: var(--clr-text-a30);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.onboarding-back:active {
+    color: var(--clr-text-a0);
+    transform: scale(0.85);
+}
+
+.onboarding-subpages {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}

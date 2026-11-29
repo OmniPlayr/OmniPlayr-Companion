@@ -1,0 +1,39 @@
+.onboarding-checking {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    text-align: center;
+}
+
+.onboarding-checking h1 {
+    font-size: 26px;
+}
+
+.onboarding-checking p {
+    font-size: 15px;
+    color: var(--clr-text-a30);
+}
+
+.onboarding-checking-address {
+    font-size: 13px;
+    color: var(--clr-text-a30);
+    overflow-wrap: anywhere;
+}
+
+.onboarding-checking-spinner {
+    width: 65px;
+    height: 65px;
+    color: var(--clr-primary-a0);
+    animation: onboarding-checking-spin 1s linear infinite;
+    margin-bottom: 15px;
+}
+
+@keyframes onboarding-checking-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

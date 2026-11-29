@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="status.css">
+    <title>OmniPlayr connection error</title>
+</head>
+<body data-error="{{error}}" data-retry="{{retry}}">
+    <main>
+        <section class="error connection">
+            <img class="offline-art" src="offline.svg" alt="">
+            <img class="connection-art" src="server.svg" alt="">
+            <h1>Couldn't connect</h1>
+            <p>We couldn't reach {{serverName}}. Check your Wi-Fi or mobile data, and make sure your server is online. For local servers, connect to the same network.</p>
+        </section>
+        <section class="error http">
+            <img src="server.svg" alt="">
+            <h1>Server unavailable</h1>
+            <p>{{serverName}} returned HTTP {{statusCode}}. Your saved connection is safe. Check the server and try again.</p>
+        </section>
+        <section class="error certificate">
+            <img src="shield.svg" alt="">
+            <h1>Secure connection failed</h1>
+            <p>The server's HTTPS certificate could not be verified. Check your certificate and device clock before trying again.</p>
+        </section>
+        <section class="error login">
+            <img src="shield.svg" alt="">
+            <h1>Secure login unavailable</h1>
+            <p>OmniPlayr could not initialize your saved session. If the problem continues, update Android System WebView and restart the app.</p>
+        </section>
+    </main>
+    <footer>
+        <a class="retry" href="omniplayr://retry">Try again</a>
+    </footer>
+</body>
+</html>

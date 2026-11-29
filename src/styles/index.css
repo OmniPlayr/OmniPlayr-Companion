@@ -1,0 +1,152 @@
+html,
+body,
+#root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+}
+
+.no-transitions * {
+    transition: none !important;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--clr-surface-a0);
+    height: 100dvh;
+    color: var(--clr-text-a0);
+    font-family: var(--font-family, 'Inter Variable', sans-serif);
+}
+
+*::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+    background-color: var(--clr-surface-a0);
+    border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--clr-surface-a40);
+    border-radius: 10px;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+    margin: 0;
+    padding: 0;
+    color: var(--clr-text-a0);
+    font-family: inherit;
+}
+
+h1 {
+    font-size: 26px;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+input[type="text"],
+input[type="password"] {
+    background-color: var(--clr-surface-a10);
+    color: var(--clr-text-a0);
+    border: 1px solid var(--clr-surface-a50);
+    border-radius: 9px;
+    padding: 12px;
+    min-height: 48px;
+    box-sizing: border-box;
+    font-size: 16px;
+    user-select: text;
+    -webkit-user-select: text;
+    transition:
+        border-color 0.15s ease,
+        background-color 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: var(--clr-primary-a0);
+    background-color: var(--clr-surface-a20);
+}
+
+button {
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 500;
+    min-height: 48px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    cursor: pointer;
+    border: 1px solid var(--border, var(--clr-primary-a20));
+    background-color: var(--bg, var(--clr-primary-a0));
+    color: var(--color, var(--clr-text-light-a0));
+    touch-action: manipulation;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease,
+        transform 0.1s ease,
+        opacity 0.15s ease;
+}
+
+button:active:not(:disabled) {
+    background-color: var(--bg-active, var(--clr-primary-a20));
+    color: var(--color-active, var(--clr-text-light-a0));
+    border-color: var(--border-active, var(--clr-primary-a30));
+    transform: scale(0.97);
+}
+
+button:focus-visible {
+    outline: 2px solid var(--clr-primary-a0);
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+button[data-type="primary"] {
+    --bg: var(--clr-primary-a0);
+    --color: var(--clr-text-light-a0);
+    --border: var(--clr-primary-a20);
+    --bg-active: var(--clr-primary-a20);
+    --color-active: var(--clr-text-light-a0);
+    --border-active: var(--clr-primary-a30);
+}
+
+button[data-type="secondary"] {
+    --bg: transparent;
+    --color: var(--clr-text-a0);
+    --border: var(--clr-surface-a40);
+    --bg-active: var(--clr-surface-a30);
+    --color-active: var(--clr-text-a0);
+    --border-active: var(--clr-surface-a50);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    button:active:not(:disabled) {
+        transform: none;
+    }
+}

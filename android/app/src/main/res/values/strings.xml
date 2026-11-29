@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OmniPlayr</string>
+    <string name="title_activity_main">OmniPlayr</string>
+    <string name="package_name">app.omniplayr.companion</string>
+    <string name="custom_url_scheme">app.omniplayr.companion</string>
+</resources>

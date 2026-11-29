@@ -1,0 +1,23 @@
+.onboarding-manual-advanced-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 14px;
+    text-align: left;
+}
+
+.onboarding-manual-advanced-toggle svg {
+    transition: transform 0.2s ease;
+}
+
+.onboarding-manual-advanced-toggle svg.expanded {
+    transform: rotate(180deg);
+}
+
+.onboarding-manual-advanced-description {
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--clr-text-a30);
+}

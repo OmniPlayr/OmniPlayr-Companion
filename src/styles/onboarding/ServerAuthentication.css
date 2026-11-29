@@ -1,0 +1,172 @@
+.onboarding-authentication {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.onboarding-authentication-top,
+.onboarding-authentication-bottom {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.onboarding-authentication-top {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.onboarding-authentication-bottom {
+    flex-shrink: 0;
+}
+
+.onboarding-authentication-title {
+    text-align: center;
+    font-size: 28px;
+    margin-top: 20px;
+}
+
+.onboarding-authentication-server {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-top: 35px;
+}
+
+.onboarding-authentication-server-icon {
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 22px;
+    color: var(--clr-primary-a0);
+    background-color: color-mix(
+        in srgb,
+        var(--clr-primary-a0) 15%,
+        transparent
+    );
+    margin-bottom: 5px;
+}
+
+.onboarding-authentication-server-name {
+    font-size: 22px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.onboarding-authentication-server-address {
+    font-size: 14px;
+    color: var(--clr-text-a30);
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.onboarding-authentication-description {
+    text-align: center;
+    font-size: 15px;
+    color: var(--clr-text-a30);
+    line-height: 1.5;
+    margin-top: 25px;
+    max-width: 400px;
+}
+
+.onboarding-authentication-fields {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.onboarding-authentication-field {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.onboarding-authentication-password {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+.onboarding-authentication-password input {
+    width: 100%;
+    padding-right: 48px;
+    box-sizing: border-box;
+}
+
+.onboarding-authentication-password-toggle {
+    position: absolute;
+    right: 0;
+    width: 48px;
+    height: 48px;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--clr-text-a30);
+}
+
+.onboarding-authentication-password-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+.onboarding-authentication-password-toggle:active:not(:disabled) {
+    background: transparent;
+    color: var(--clr-text-a0);
+}
+
+.onboarding-authentication-error {
+    color: #e57373;
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.onboarding-authentication-connect {
+    width: 100%;
+    font-size: 16px;
+    border-radius: 40px;
+    margin-top: 15px;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.onboarding-authentication-spinner {
+    width: 20px;
+    height: 20px;
+    animation: onboarding-authentication-spin 1s linear infinite;
+}
+
+@keyframes onboarding-authentication-spin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
