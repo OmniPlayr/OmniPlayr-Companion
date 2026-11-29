@@ -4,4 +4,9 @@
     <string name="title_activity_main">OmniPlayr</string>
     <string name="package_name">app.omniplayr.companion</string>
     <string name="custom_url_scheme">app.omniplayr.companion</string>
+    <string name="media_playback">Media playback</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_previous">Previous track</string>
+    <string name="media_next">Next track</string>
 </resources>

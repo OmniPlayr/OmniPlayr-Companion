@@ -1,13 +1,17 @@
 package app.omniplayr.companion;
 
 import android.app.Activity;
+import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
+import android.content.ServiceConnection;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.Looper;
 import android.os.Message;
 import android.util.Log;
@@ -31,6 +35,8 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewFeature;
 import androidx.webkit.ScriptHandler;
 import androidx.webkit.WebMessageCompat;
+import androidx.webkit.JavaScriptReplyProxy;
+import org.json.JSONException;
 import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -59,6 +65,20 @@ public class OmniPlayrActivity extends Activity {
     private boolean failed;
     private boolean ready;
     private OmniPlayrDownloads downloads;
+    private boolean playbackBound;
+    private OmniPlayrPlaybackService playback;
+    private JSONObject playbackSnapshot;
+    private JavaScriptReplyProxy playbackPage;
+    private final ServiceConnection playbackConnection = new ServiceConnection() {
+        @Override public void onServiceConnected(ComponentName name, IBinder binder) {
+            playback = ((OmniPlayrPlaybackService.LocalBinder) binder).getService();
+            updatePlayback();
+        }
+
+        @Override public void onServiceDisconnected(ComponentName name) {
+            playback = null;
+        }
+    };
     private final Set<WebView> popups = new HashSet<>();
     private static final int BACKGROUND = Color.rgb(22, 22, 22);
     private static final String STATUS_DIRECTORY = "webview/";
@@ -228,6 +248,7 @@ public class OmniPlayrActivity extends Activity {
             return;
         }
         watchServerTheme();
+        watchPlayback();
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri target = request.getUrl();
@@ -241,6 +262,7 @@ public class OmniPlayrActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView view, String pageUrl, Bitmap favicon) {
+                clearPlayback();
                 sampleStatusBarColor = false;
                 serverStatusBarColor = null;
             }
@@ -269,7 +291,58 @@ public class OmniPlayrActivity extends Activity {
             }
         });
         ready = true;
+        Bundle history = state == null ? null : state.getBundle("webHistory");
+        if (history != null) {
+            showStatus("loading.html", "", 0);
+            if (web.restoreState(history) != null) return;
+        }
         load();
+    }
+
+    @Override protected void onSaveInstanceState(Bundle state) {
+        super.onSaveInstanceState(state);
+        if (ready && !failed && origin.equals(originOf(web.getUrl()))) {
+            Bundle history = new Bundle();
+            if (web.saveState(history) != null) state.putBundle("webHistory", history);
+        }
+    }
+
+    private void watchPlayback() {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
+        try {
+            String script = readStatusAsset("android-media-session.js");
+            WebViewCompat.addWebMessageListener(web, "OmniPlayrMedia", Collections.singleton(origin),
+                (view, message, sourceOrigin, isMainFrame, reply) -> {
+                    if (failed || !isMainFrame || !origin.equals(originOf(sourceOrigin.toString()))
+                        || message.getType() != WebMessageCompat.TYPE_STRING) return;
+                    String data = message.getData();
+                    if (data == null || data.length() > 8192) return;
+                    try {
+                        playbackSnapshot = new JSONObject(data);
+                        playbackPage = reply;
+                        if (!playbackBound && "playing".equals(playbackSnapshot.optString("state"))) {
+                            playbackBound = bindService(new Intent(this, OmniPlayrPlaybackService.class),
+                                playbackConnection, Context.BIND_AUTO_CREATE);
+                        }
+                        updatePlayback();
+                    } catch (JSONException error) {
+                        Log.w("OmniPlayrActivity", "Could not read media state", error);
+                    }
+                });
+            WebViewCompat.addDocumentStartJavaScript(web, script, Collections.singleton(origin));
+        } catch (IOException error) {
+            Log.w("OmniPlayrActivity", "Could not load media controls", error);
+        }
+    }
+
+    private void updatePlayback() {
+        if (playback != null && playbackSnapshot != null) playback.update(playbackSnapshot, playbackPage);
+    }
+
+    private void clearPlayback() {
+        playbackSnapshot = null;
+        playbackPage = null;
+        if (playback != null) playback.clear();
     }
 
     private void openExternal(Uri target) {
@@ -446,6 +519,7 @@ public class OmniPlayrActivity extends Activity {
     private void showError(String error, int statusCode) {
         if (failed) return;
         failed = true;
+        clearPlayback();
         web.stopLoading();
         web.setVisibility(View.INVISIBLE);
         showStatus("error.html", error, statusCode);
@@ -456,7 +530,10 @@ public class OmniPlayrActivity extends Activity {
     }
 
     private void navigateBack() {
-        if (!web.canGoBack()) return;
+        if (!web.canGoBack()) {
+            moveTaskToBack(true);
+            return;
+        }
         if (failed) {
             failed = false;
             showStatus("loading.html", "", 0);
@@ -468,6 +545,8 @@ public class OmniPlayrActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        clearPlayback();
+        if (playbackBound) unbindService(playbackConnection);
         if (Build.VERSION.SDK_INT >= 33 && backCallback != null) {
             getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backCallback);
         }

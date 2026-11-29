@@ -51,7 +51,29 @@ final class OmniPlayrWebViewPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
             }
             """
-        let routing = "\(routingScript)\n(...\(arguments));"
+        let logo = Bundle.main.url(forResource: "logo", withExtension: "svg")
+            .flatMap { try? Data(contentsOf: $0).base64EncodedString() } ?? ""
+        let routing = """
+            \(routingScript)
+            (...\(arguments));
+            if (location.origin === \(arguments)[1]) {
+                if (navigator.audioSession) navigator.audioSession.type = 'playback';
+                const session = navigator.mediaSession;
+                const metadata = session && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(session), 'metadata');
+                const logo = '\(logo)';
+                if (logo && metadata?.set) {
+                    Object.defineProperty(session, 'metadata', {
+                        get() { return metadata.get.call(session); },
+                        set(value) {
+                            if (value && !value.artwork.length) {
+                                value.artwork = [{ src: 'data:image/svg+xml;base64,' + logo, type: 'image/svg+xml' }];
+                            }
+                            metadata.set.call(session, value);
+                        }
+                    });
+                }
+            }
+            """
 
         DispatchQueue.main.async { [weak self] in
             guard let presenter = self?.bridge?.viewController, presenter.presentedViewController == nil else {

@@ -8,10 +8,10 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   globalIgnores(['dist', 'android/**', 'ios/**']),
   {
-    files: ['src/native/webview/{android-blob-download,backend-routing}.js'],
+    files: ['src/native/webview/{android-blob-download,android-media-session,backend-routing}.js'],
     extends: [js.configs.recommended],
     languageOptions: {
-      globals: { ...globals.browser, OmniPlayrDownload: 'readonly' },
+      globals: { ...globals.browser, OmniPlayrDownload: 'readonly', OmniPlayrMedia: 'readonly' },
     },
   },
   {
