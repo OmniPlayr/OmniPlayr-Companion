@@ -12,7 +12,9 @@ final class CompanionBridgeViewController: CAPBridgeViewController {
 final class OmniPlayrWebViewPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "OmniPlayrWebViewPlugin"
     let jsName = "OmniPlayrWebView"
-    let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)
+    ]
 
     @objc func open(_ call: CAPPluginCall) {
         let tokenKeys = [
