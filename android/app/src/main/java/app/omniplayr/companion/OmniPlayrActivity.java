@@ -316,7 +316,7 @@ public class OmniPlayrActivity extends Activity {
                     if (failed || !isMainFrame || !origin.equals(originOf(sourceOrigin.toString()))
                         || message.getType() != WebMessageCompat.TYPE_STRING) return;
                     String data = message.getData();
-                    if (data == null || data.length() > 8192) return;
+                    if (data == null || data.length() > 104 * 1024) return;
                     try {
                         playbackSnapshot = new JSONObject(data);
                         playbackPage = reply;

@@ -6,6 +6,8 @@
     const handlers = new Map();
     const observed = new WeakSet();
     let metadata = null;
+    let artwork = '';
+    let artworkRequest = 0;
     let playbackState = 'none';
     let audio = null;
     let scheduled = false;
@@ -23,6 +25,7 @@
                 title: metadata?.title?.slice(0, 512),
                 artist: metadata?.artist?.slice(0, 512),
                 album: metadata?.album?.slice(0, 512),
+                artwork,
                 duration: hasTrack && Number.isFinite(audio.duration) ? audio.duration : 0,
                 position: hasTrack ? audio.currentTime : 0,
                 rate: hasTrack ? audio.playbackRate : 1,
@@ -33,6 +36,32 @@
             lastMessage = message;
             bridge.postMessage(message);
         });
+    }
+
+    async function loadArtwork(images, request) {
+        for (const { src } of images) {
+            if (request !== artworkRequest) return;
+            try {
+                const image = new Image();
+                image.crossOrigin = 'anonymous';
+                image.src = new URL(src, document.baseURI).href;
+                await image.decode();
+                if (request !== artworkRequest) return;
+                const canvas = document.createElement('canvas');
+                const scale = Math.min(1, 384 / Math.max(image.naturalWidth, image.naturalHeight));
+                canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+                const context = canvas.getContext('2d');
+                if (!context) return;
+                context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                const jpeg = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+                if (jpeg && jpeg.length <= 96 * 1024) {
+                    artwork = jpeg;
+                    publish();
+                    return;
+                }
+            } catch { /* The system card can use the app icon when the artwork is unavailable. */ }
+        }
     }
 
     function observe(element) {
@@ -65,6 +94,8 @@
         get metadata() { return metadata; },
         set metadata(value) {
             metadata = value;
+            artwork = '';
+            void loadArtwork(value?.artwork ?? [], ++artworkRequest);
             if (nativeSession) nativeSession.metadata = value;
             publish();
         },

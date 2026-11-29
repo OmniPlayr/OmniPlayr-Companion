@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
 import android.media.MediaMetadata;
@@ -21,6 +22,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.util.Log;
+import android.util.Base64;
 import androidx.core.content.ContextCompat;
 import androidx.webkit.JavaScriptReplyProxy;
 import org.json.JSONException;
@@ -50,6 +52,8 @@ public class OmniPlayrPlaybackService extends Service {
     private MediaSession session;
     private PendingIntent reopen;
     private Bitmap logo;
+    private Bitmap artwork;
+    private String artworkData = "";
     private JavaScriptReplyProxy page;
     private boolean foreground;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -116,6 +120,7 @@ public class OmniPlayrPlaybackService extends Service {
         if (title.isEmpty()) title = getString(R.string.app_name);
         String artist = readLabel(snapshot, "artist");
         String album = readLabel(snapshot, "album");
+        Bitmap cover = mediaArtwork(snapshot.optString("artwork"));
         long duration = toMilliseconds(snapshot.optDouble("duration"));
         long position = toMilliseconds(snapshot.optDouble("position"));
         double rate = snapshot.optDouble("rate", 1);
@@ -131,7 +136,8 @@ public class OmniPlayrPlaybackService extends Service {
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
-            .putBitmap(MediaMetadata.METADATA_KEY_ART, logo)
+            .putBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART, cover)
+            .putBitmap(MediaMetadata.METADATA_KEY_ART, cover)
             .putLong(MediaMetadata.METADATA_KEY_DURATION, duration)
             .build());
         session.setPlaybackState(new PlaybackState.Builder()
@@ -142,7 +148,7 @@ public class OmniPlayrPlaybackService extends Service {
             .build());
         session.setActive(true);
 
-        Notification notification = mediaNotification(title, artist, playing, previous, next);
+        Notification notification = mediaNotification(title, artist, album, cover, playing, previous, next);
         if (playing) handler.removeCallbacks(leaveForeground);
         if (playing && !foreground) {
             try {
@@ -161,20 +167,27 @@ public class OmniPlayrPlaybackService extends Service {
         notifications.notify(NOTIFICATION_ID, notification);
     }
 
-    private Notification mediaNotification(String title, String artist, boolean playing, boolean previous, boolean next) {
+    private Notification mediaNotification(String title, String artist, String album, Bitmap cover,
+                                           boolean playing, boolean previous, boolean next) {
         Notification.Builder builder = Build.VERSION.SDK_INT >= 26
             ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         Notification.MediaStyle style = new Notification.MediaStyle()
             .setMediaSession(session.getSessionToken());
         builder.setStyle(style)
+            .setCategory(Notification.CATEGORY_TRANSPORT)
             .setSmallIcon(R.mipmap.ic_launcher_foreground)
-            .setLargeIcon(logo)
+            .setLargeIcon(cover)
             .setContentTitle(title)
             .setContentText(artist)
+            .setSubText(album.isEmpty() ? null : album)
             .setContentIntent(reopen)
             .setShowWhen(false)
+            .setOnlyAlertOnce(true)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOngoing(playing);
+        if (Build.VERSION.SDK_INT >= 31) {
+            builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+        }
         if (previous) builder.addAction(button("previoustrack", android.R.drawable.ic_media_previous, R.string.media_previous));
         builder.addAction(playing
             ? button("pause", android.R.drawable.ic_media_pause, R.string.media_pause)
@@ -184,6 +197,28 @@ public class OmniPlayrPlaybackService extends Service {
         else if (previous || next) style.setShowActionsInCompactView(0, 1);
         else style.setShowActionsInCompactView(0);
         return builder.build();
+    }
+
+    private Bitmap mediaArtwork(String encoded) {
+        if (!encoded.equals(artworkData)) {
+            artworkData = encoded;
+            artwork = null;
+            if (!encoded.isEmpty() && encoded.length() <= 96 * 1024) {
+                try {
+                    byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+                    BitmapFactory.Options options = new BitmapFactory.Options();
+                    options.inJustDecodeBounds = true;
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);
+                    if (options.outWidth > 0 && options.outWidth <= 384 &&
+                        options.outHeight > 0 && options.outHeight <= 384) {
+                        artwork = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                    }
+                } catch (IllegalArgumentException ignored) {
+                    // Keep the app icon for invalid artwork.
+                }
+            }
+        }
+        return artwork == null ? logo : artwork;
     }
 
     private Notification.Action button(String action, int icon, int label) {
@@ -208,6 +243,8 @@ public class OmniPlayrPlaybackService extends Service {
         handler.removeCallbacks(clearIdleSession);
         handler.removeCallbacks(leaveForeground);
         page = null;
+        artwork = null;
+        artworkData = "";
         session.setActive(false);
         if (foreground) stopForeground(STOP_FOREGROUND_REMOVE);
         foreground = false;

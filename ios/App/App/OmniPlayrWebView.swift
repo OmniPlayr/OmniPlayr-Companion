@@ -61,16 +61,58 @@ final class OmniPlayrWebViewPlugin: CAPPlugin, CAPBridgedPlugin {
                 const session = navigator.mediaSession;
                 const metadata = session && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(session), 'metadata');
                 const logo = '\(logo)';
-                if (logo && metadata?.set) {
+                if (metadata?.set) {
                     Object.defineProperty(session, 'metadata', {
                         get() { return metadata.get.call(session); },
                         set(value) {
-                            if (value && !value.artwork.length) {
-                                value.artwork = [{ src: 'data:image/svg+xml;base64,' + logo, type: 'image/svg+xml' }];
+                            if (value) {
+                                if (!value.title) value.title = 'OmniPlayr';
+                                if (!value.artwork.length && logo) {
+                                    value.artwork = [{ src: 'data:image/svg+xml;base64,' + logo, type: 'image/svg+xml' }];
+                                }
                             }
                             metadata.set.call(session, value);
                         }
                     });
+                }
+                if (session?.setPositionState) {
+                    const observed = new WeakSet();
+                    let activeAudio;
+                    function updatePosition() {
+                        if (!activeAudio) return;
+                        const { duration, currentTime, playbackRate } = activeAudio;
+                        if (!(Number.isFinite(duration) && duration > 0 && playbackRate > 0)) {
+                            session.setPositionState();
+                            return;
+                        }
+                        session.setPositionState({
+                            duration, playbackRate, position: Math.min(currentTime, duration),
+                        });
+                    }
+                    function observe(audio) {
+                        if (observed.has(audio)) return;
+                        observed.add(audio);
+                        audio.addEventListener('playing', () => {
+                            activeAudio = audio;
+                            updatePosition();
+                        });
+                        for (const event of ['durationchange', 'seeked', 'ratechange', 'pause', 'emptied']) {
+                            audio.addEventListener(event, () => {
+                                if (audio === activeAudio) updatePosition();
+                            });
+                        }
+                    }
+                    const play = HTMLMediaElement.prototype.play;
+                    HTMLMediaElement.prototype.play = function (...args) {
+                        if (this instanceof HTMLAudioElement) observe(this);
+                        return play.apply(this, args);
+                    };
+                    document.addEventListener('playing', event => {
+                        if (!(event.target instanceof HTMLAudioElement)) return;
+                        observe(event.target);
+                        activeAudio = event.target;
+                        updatePosition();
+                    }, true);
                 }
             }
             """
